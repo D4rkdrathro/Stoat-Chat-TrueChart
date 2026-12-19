@@ -4,7 +4,7 @@
 # ----- images -----
 image:                      # web (primary workload)
   repository: ghcr.io/stoatchat/for-web
-  tag: 7e46da7
+  tag: "7e46da7"
   pullPolicy: IfNotPresent
 apiImage:
   repository: ghcr.io/stoatchat/api
@@ -44,7 +44,7 @@ voiceImage:
   pullPolicy: IfNotPresent
 rabbitmqImage:
   repository: docker.io/library/rabbitmq
-  tag: 4          # pin a version and digest
+  tag: "4"          # pin a version and digest
   pullPolicy: IfNotPresent
 mongoshImage:
   repository: docker.io/library/mongo
