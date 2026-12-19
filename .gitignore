@@ -1,0 +1,6 @@
+.vscode
+.idea
+env
+dev
+ssh-public-key.txt
+/charts

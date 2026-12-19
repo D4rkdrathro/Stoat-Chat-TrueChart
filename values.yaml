@@ -1,0 +1,631 @@
+# Config Reference: https://github.com/stoatchat/stoatchat/blob/stable/crates/core/config/Revolt.toml
+# yaml-language-server: $schema=./values.schema.json
+
+# ----- images -----
+image:                      # web (primary workload)
+  repository: ghcr.io/stoatchat/for-web
+  tag: 7e46da7
+  pullPolicy: IfNotPresent
+apiImage:
+  repository: ghcr.io/stoatchat/api
+  tag: v0.16.6
+  pullPolicy: IfNotPresent
+eventsImage:
+  repository: ghcr.io/stoatchat/events
+  tag: v0.16.6
+  pullPolicy: IfNotPresent
+autumnImage:
+  repository: ghcr.io/stoatchat/file-server
+  tag: v0.16.6
+  pullPolicy: IfNotPresent
+januaryImage:
+  repository: ghcr.io/stoatchat/proxy
+  tag: v0.16.6
+  pullPolicy: IfNotPresent
+pushdImage:
+  repository: ghcr.io/stoatchat/pushd
+  tag: v0.16.6
+  pullPolicy: IfNotPresent
+crondImage:
+  repository: ghcr.io/stoatchat/crond
+  tag: v0.16.6
+  pullPolicy: IfNotPresent
+gifboxImage:
+  repository: ghcr.io/stoatchat/gifbox
+  tag: v0.16.6
+  pullPolicy: IfNotPresent
+livekitImage:
+  repository: ghcr.io/stoatchat/livekit-server
+  tag: v1.9.14
+  pullPolicy: IfNotPresent
+voiceImage:
+  repository: ghcr.io/stoatchat/voice-ingress
+  tag: v0.16.6
+  pullPolicy: IfNotPresent
+rabbitmqImage:
+  repository: docker.io/library/rabbitmq
+  tag: 4          # pin a version and digest
+  pullPolicy: IfNotPresent
+mongoshImage:
+  repository: docker.io/library/mongo
+  tag: "8"
+  pullPolicy: IfNotPresent
+
+# ----- chart options -----
+stoat:
+  voice:
+    enabled: true
+    udpPortStart: 50000
+    udpPortEnd: 50100  
+  captcha:
+    sitekey: ""
+    secretKey: ""
+  registration:
+    inviteOnly: true
+    inviteCodes: []     # seeded on startup when inviteOnly is true; single-use codes
+  smtp:
+    host: ""
+    port: 587
+    username: ""
+    password: ""
+    from: ""
+    replyTo: ""
+    useTLS: null          # true for implicit TLS; leave unset to use Stoat's default
+  rabbitmq:
+    username: stoat
+    external:
+      host: ""
+      port: 5672
+  secrets:
+    vapidPrivateKey: ""
+    vapidPublicKey: ""
+    encryptionKey: ""
+    livekitKey: ""
+    livekitSecret: ""
+    rabbitmqPassword: ""
+    tenorKey: ""      # gifbox.me API key; empty leaves the GIF picker non-functional  
+  s3:
+    endpoint: ""
+    region: ""
+    bucket: ""
+    accessKey: ""
+    secretKey: ""
+    pathStyle: true
+  extraConfig: ""      # raw TOML appended to Revolt.toml, e.g. [features.limits.default.file_upload_size_limit]
+
+# ===== DO NOT EDIT BELOW THIS LINE =====
+workload:
+  main:                     # web
+    enabled: true
+    type: Deployment
+    podSpec:
+      containers:
+        main:
+          enabled: true
+          primary: true
+          imageSelector: image
+          securityContext:
+            readOnlyRootFilesystem: false   # inject.js rewrites dist at startup
+          envFrom:
+            - configMapRef:
+                name: web
+          probes:
+            liveness:
+              enabled: true
+              type: tcp
+              port: 5000
+            readiness:
+              enabled: true
+              type: tcp
+              port: 5000
+            startup:
+              enabled: true
+              type: tcp
+              port: 5000
+  api:
+    enabled: true
+    type: Deployment
+    podSpec:
+      containers:
+        api:
+          enabled: true
+          primary: true
+          imageSelector: apiImage
+          probes:
+            liveness:
+              enabled: true
+              type: tcp
+              port: 14702
+            readiness:
+              enabled: true
+              type: tcp
+              port: 14702
+            startup:
+              enabled: true
+              type: tcp
+              port: 14702
+        invites:
+          enabled: true
+          imageSelector: mongoshImage
+          command: [bash, -c]
+          args:
+            - |
+              until (echo > /dev/tcp/localhost/14702) 2>/dev/null; do sleep 2; done
+              mongosh "$MONGO_URI" --quiet --eval '
+                process.env.INVITE_CODES.split(",").filter(Boolean).forEach(c =>
+                  db.account_invites.updateOne({_id: c},
+                    {$setOnInsert: {used: false, claimed_by: null}}, {upsert: true}))'
+              sleep infinity
+          envFrom:
+            - secretRef:
+                name: invites
+          probes:
+            liveness:
+              enabled: false
+            readiness:
+              enabled: false
+            startup:
+              enabled: false
+  events:
+    enabled: true
+    type: Deployment
+    podSpec:
+      containers:
+        events:
+          enabled: true
+          primary: true
+          imageSelector: eventsImage
+          probes:
+            liveness:
+              enabled: true
+              type: tcp
+              port: 14703
+            readiness:
+              enabled: true
+              type: tcp
+              port: 14703
+            startup:
+              enabled: true
+              type: tcp
+              port: 14703
+  autumn:
+    enabled: true
+    type: Deployment
+    podSpec:
+      containers:
+        autumn:
+          enabled: true
+          primary: true
+          imageSelector: autumnImage
+          probes:
+            liveness:
+              enabled: true
+              type: tcp
+              port: 14704
+            readiness:
+              enabled: true
+              type: tcp
+              port: 14704
+            startup:
+              enabled: true
+              type: tcp
+              port: 14704
+  january:
+    enabled: true
+    type: Deployment
+    podSpec:
+      containers:
+        january:
+          enabled: true
+          primary: true
+          imageSelector: januaryImage
+          probes:
+            liveness:
+              enabled: true
+              type: tcp
+              port: 14705
+            readiness:
+              enabled: true
+              type: tcp
+              port: 14705
+            startup:
+              enabled: true
+              type: tcp
+              port: 14705  
+  pushd:
+    enabled: true
+    type: Deployment
+    podSpec:
+      containers:
+        pushd:
+          enabled: true
+          primary: true
+          imageSelector: pushdImage
+          probes:
+            liveness:
+              enabled: false
+            readiness:
+              enabled: false
+            startup:
+              enabled: false
+  crond:
+    enabled: true
+    type: Deployment
+    podSpec:
+      containers:
+        crond:
+          enabled: true
+          primary: true
+          imageSelector: crondImage
+          probes:
+            liveness:
+              enabled: false
+            readiness:
+              enabled: false
+            startup:
+              enabled: false  
+  gifbox:
+    enabled: true
+    type: Deployment
+    podSpec:
+      containers:
+        gifbox:
+          enabled: true
+          primary: true
+          imageSelector: gifboxImage
+          probes:
+            liveness:
+              enabled: true
+              type: tcp
+              port: 14706
+            readiness:
+              enabled: true
+              type: tcp
+              port: 14706
+            startup:
+              enabled: true
+              type: tcp
+              port: 14706  
+  livekit:
+    enabled: true
+    type: Deployment
+    podSpec:
+      containers:
+        livekit:
+          enabled: true
+          primary: true
+          imageSelector: livekitImage
+          args: [--config, /etc/livekit.yml]
+          probes:
+            liveness:
+              enabled: true
+              type: tcp
+              port: 7880
+            readiness:
+              enabled: true
+              type: tcp
+              port: 7880
+            startup:
+              enabled: true
+              type: tcp
+              port: 7880
+  voice:
+    enabled: true
+    type: Deployment
+    podSpec:
+      containers:
+        voice:
+          enabled: true
+          primary: true
+          imageSelector: voiceImage
+          probes:
+            liveness:
+              enabled: true
+              type: tcp
+              port: 8500
+            readiness:
+              enabled: true
+              type: tcp
+              port: 8500
+            startup:
+              enabled: true
+              type: tcp
+              port: 8500  
+  rabbitmq:
+    enabled: true
+    type: StatefulSet
+    podSpec:
+      containers:
+        rabbitmq:
+          enabled: true
+          primary: true
+          imageSelector: rabbitmqImage
+          securityContext:
+            runAsUser: 999
+            runAsGroup: 999
+          envFrom:
+            - secretRef:
+                name: rabbitmq
+          probes:
+            liveness:
+              enabled: true
+              type: exec
+              command: [rabbitmq-diagnostics, -q, ping]
+            readiness:
+              enabled: true
+              type: exec
+              command: [rabbitmq-diagnostics, -q, ping]
+            startup:
+              enabled: true
+              type: exec
+              command: [rabbitmq-diagnostics, -q, ping]
+
+service:
+  main:                     # web
+    ports:
+      main:
+        protocol: http
+        port: 5000
+  api:
+    enabled: true
+    targetSelector: api
+    ports:
+      api:
+        enabled: true
+        primary: true
+        protocol: http
+        port: 14702
+        targetSelector: api
+  events:
+    enabled: true
+    targetSelector: events
+    ports:
+      events:
+        enabled: true
+        protocol: http
+        port: 14703
+        targetSelector: events
+  autumn:
+    enabled: true
+    targetSelector: autumn
+    ports:
+      autumn:
+        enabled: true
+        protocol: http
+        port: 14704
+        targetSelector: autumn  
+  january:
+    enabled: true
+    targetSelector: january
+    ports:
+      january:
+        enabled: true
+        protocol: http
+        port: 14705
+        targetSelector: january  
+  gifbox:
+    enabled: true
+    targetSelector: gifbox
+    ports:
+      gifbox:
+        enabled: true
+        protocol: http
+        port: 14706
+        targetSelector: gifbox  
+  voice:
+    enabled: true
+    targetSelector: voice
+    ports:
+      voice:
+        enabled: true
+        protocol: http
+        port: 8500
+        targetSelector: voice
+  livekit:
+    enabled: true
+    type: LoadBalancer
+    targetSelector: livekit
+    ports:
+      http:
+        enabled: true
+        primary: true
+        protocol: http
+        port: 7880
+        targetSelector: livekit
+      rtc-tcp:
+        enabled: true
+        protocol: tcp
+        port: 7881
+        targetSelector: livekit  
+  rabbitmq:
+    enabled: true
+    type: ClusterIP
+    targetSelector: rabbitmq
+    ports:
+      amqp:
+        enabled: true
+        protocol: tcp
+        port: 5672
+        targetSelector: rabbitmq
+
+route:
+  main:
+    enabled: true
+    required: true
+    rules:
+      - name: web
+        matches:
+          - path:
+              type: PathPrefix
+              value: /
+      - name: api
+        matches:
+          - path:
+              type: PathPrefix
+              value: /api
+        backendRefs:
+          - targetSelector: api
+            port: 14702
+        filters:
+          - type: URLRewrite
+            urlRewrite:
+              path:
+                type: ReplacePrefixMatch
+                replacePrefixMatch: /
+      - name: events
+        matches:
+          - path:
+              type: PathPrefix
+              value: /ws
+        backendRefs:
+          - targetSelector: events
+            port: 14703
+        filters:
+          - type: URLRewrite
+            urlRewrite:
+              path:
+                type: ReplacePrefixMatch
+                replacePrefixMatch: /
+      - name: autumn
+        matches:
+          - path:
+              type: PathPrefix
+              value: /autumn
+        backendRefs:
+          - targetSelector: autumn
+            port: 14704
+        filters:
+          - type: URLRewrite
+            urlRewrite:
+              path:
+                type: ReplacePrefixMatch
+                replacePrefixMatch: /
+      - name: attachments
+        matches:
+          - path:
+              type: PathPrefix
+              value: /attachments
+        backendRefs:
+          - targetSelector: autumn
+            port: 14704
+      - name: january
+        matches:
+          - path:
+              type: PathPrefix
+              value: /january
+        backendRefs:
+          - targetSelector: january
+            port: 14705
+        filters:
+          - type: URLRewrite
+            urlRewrite:
+              path:
+                type: ReplacePrefixMatch
+                replacePrefixMatch: /
+      - name: gifbox-api
+        matches:
+          - path:
+              type: PathPrefix
+              value: /gifbox/api/stoat/v1
+        backendRefs:
+          - targetSelector: gifbox
+            port: 14706
+        filters:
+          - type: URLRewrite
+            urlRewrite:
+              path:
+                type: ReplacePrefixMatch
+                replacePrefixMatch: /
+      - name: gifbox
+        matches:
+          - path:
+              type: PathPrefix
+              value: /gifbox
+        backendRefs:
+          - targetSelector: gifbox
+            port: 14706
+        filters:
+          - type: URLRewrite
+            urlRewrite:
+              path:
+                type: ReplacePrefixMatch
+                replacePrefixMatch: /
+
+persistence:
+  config:                   # shared Revolt.toml
+    enabled: true
+    type: secret
+    objectName: config
+    targetSelector:
+      api:
+        api:
+          mountPath: /Revolt.toml
+          subPath: Revolt.toml
+          readOnly: true
+      events:
+        events:
+          mountPath: /Revolt.toml
+          subPath: Revolt.toml
+          readOnly: true
+      autumn:
+        autumn:
+          mountPath: /Revolt.toml
+          subPath: Revolt.toml
+          readOnly: true  
+      january:
+        january:
+          mountPath: /Revolt.toml
+          subPath: Revolt.toml
+          readOnly: true  
+      pushd:
+        pushd:
+          mountPath: /Revolt.toml
+          subPath: Revolt.toml
+          readOnly: true
+      crond:
+        crond:
+          mountPath: /Revolt.toml
+          subPath: Revolt.toml
+          readOnly: true  
+      gifbox:
+        gifbox:
+          mountPath: /Revolt.toml
+          subPath: Revolt.toml
+          readOnly: true  
+  voice:
+    enabled: true
+    type: secret
+    objectName: config
+    targetSelector:
+      voice:
+        voice:
+          mountPath: /Revolt.toml
+          subPath: Revolt.toml
+          readOnly: true
+  livekit:
+    enabled: true
+    type: secret
+    objectName: config
+    targetSelector:
+      livekit:
+        livekit:
+          mountPath: /etc/livekit.yml
+          subPath: livekit.yml
+          readOnly: true  
+  rabbitmq:
+    enabled: true
+    type: vct
+    size: 2Gi
+    targetSelector:
+      rabbitmq:
+        rabbitmq:
+          mountPath: /var/lib/rabbitmq
+
+dependencies:
+  mongodb:
+    enabled: true
+    depconfig:
+      mongodbUsername: stoat
+      mongodbDatabase: revolt
+  valkey:
+    enabled: true

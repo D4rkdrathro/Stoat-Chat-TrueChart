@@ -1,0 +1,68 @@
+{{/* Make sure all variables are set properly */}}
+{{- include "tc.v1.common.loader.init" . }}
+{{- $_ := include "stoat.validation" $ -}}
+
+{{/* Secrets */}}
+{{- $secrets := include "stoat.secrets" . | fromYaml -}}
+{{- if $secrets.Error -}}
+  {{- fail (printf "stoat.secrets produced invalid YAML: %v" $secrets.Error) -}}
+{{- end -}}
+{{- if $secrets -}}
+  {{- $_ := set .Values "secret" (mustMergeOverwrite .Values.secret $secrets) -}}
+{{- end -}}
+
+{{/* ConfigMaps */}}
+{{- $configmaps := include "stoat.configmaps" . | fromYaml -}}
+{{- if $configmaps.Error -}}
+  {{- fail (printf "stoat.configmaps produced invalid YAML: %v" $configmaps.Error) -}}
+{{- end -}}
+{{- if $configmaps -}}
+  {{- $_ := set .Values "configmap" (mustMergeOverwrite .Values.configmap $configmaps) -}}
+{{- end -}}
+
+{{/* RabbitMQ: external broker turns off the bundled one */}}
+{{- if .Values.stoat.rabbitmq.external.host -}}
+  {{- $_ := set .Values.workload.rabbitmq "enabled" false -}}
+  {{- $_ := set .Values.service.rabbitmq "enabled" false -}}
+  {{- $_ := set .Values.persistence.rabbitmq "enabled" false -}}
+{{- end -}}
+
+{{/* workloads that need RabbitMQ wait for it */}}
+{{- $wait := include "stoat.wait.rabbitmq" . | fromYaml -}}
+{{- range $name := (list "api" "events" "pushd") -}}
+  {{- $wl := get $.Values.workload $name -}}
+  {{- if $wl -}}
+    {{- if not $wl.podSpec.initContainers -}}
+      {{- $_ := set $wl.podSpec "initContainers" dict -}}
+    {{- end -}}
+    {{- $_ := set $wl.podSpec.initContainers "wait-rabbitmq" $wait -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $_ := set .Values.workload.api.podSpec.initContainers "wait-rabbitmq" (include "stoat.wait.rabbitmq" . | fromYaml) -}}
+
+{{/* Voice: on = UDP ports + routes, off = nothing LiveKit renders */}}
+{{- if .Values.stoat.voice.enabled -}}
+  {{- $ports := .Values.service.livekit.ports -}}
+  {{- range $p := untilStep (int .Values.stoat.voice.udpPortStart) (add1 (int .Values.stoat.voice.udpPortEnd) | int) 1 -}}
+    {{- $_ := set $ports (printf "udp-%d" $p) (dict "enabled" true "protocol" "udp" "port" $p "targetSelector" "livekit") -}}
+  {{- end -}}
+  {{- $vr := include "stoat.routes.voice" . | fromYaml -}}
+  {{- if $vr.Error -}}
+    {{- fail (printf "stoat.routes.voice produced invalid YAML: %v" $vr.Error) -}}
+  {{- end -}}
+  {{- $_ := set .Values.route.main "rules" (concat .Values.route.main.rules $vr.rules) -}}
+{{- else -}}
+  {{- range $n := (list "livekit" "voice") -}}
+    {{- $_ := set (get $.Values.workload $n) "enabled" false -}}
+    {{- $_ := set (get $.Values.service $n) "enabled" false -}}
+    {{- $_ := set (get $.Values.persistence $n) "enabled" false -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not (and .Values.stoat.registration.inviteOnly .Values.stoat.registration.inviteCodes) -}}
+  {{- $_ := set .Values.workload.api.podSpec.containers.invites "enabled" false -}}
+{{- end -}}
+
+{{/* Render the templates */}}
+{{ include "tc.v1.common.loader.apply" . }}
