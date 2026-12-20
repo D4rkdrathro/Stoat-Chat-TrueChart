@@ -52,6 +52,11 @@ mongoshImage:
   pullPolicy: IfNotPresent
 
 # ----- chart options -----
+securityContext:
+  container:
+    runAsUser: 65532
+    runAsGroup: 65532
+
 stoat:
   voice:
     enabled: true
@@ -105,6 +110,9 @@ workload:
           primary: true
           imageSelector: image
           securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+            runAsNonRoot: false
             readOnlyRootFilesystem: false   # inject.js rewrites dist at startup
           envFrom:
             - configMapRef:
@@ -263,7 +271,7 @@ workload:
             readiness:
               enabled: false
             startup:
-              enabled: false  
+              enabled: false
   gifbox:
     enabled: true
     type: Deployment
