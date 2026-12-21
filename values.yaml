@@ -8,7 +8,7 @@ image:                      # web (primary workload)
   pullPolicy: IfNotPresent
 apiImage:
   repository: ghcr.io/stoatchat/api
-  tag: v0.16.6@sha256:3a0c821023623b16e1b28ff17c5bbc9ed4385b1012f8db97699a2451ea7cb988
+  tag: v0.16.6
   pullPolicy: IfNotPresent
 eventsImage:
   repository: ghcr.io/stoatchat/events
