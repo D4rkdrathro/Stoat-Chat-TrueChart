@@ -66,7 +66,7 @@
   {{- end -}}
 {{- end -}}
 
-{{/* Disable the mongosh container if no invite keys are given */}}
+{{/* Disable the mongosh invite seeding container if no invite keys are given */}}
 {{- if not (or .Values.stoat.registration.inviteOnly .Values.stoat.registration.inviteCodes) -}}
   {{- $_ := set .Values.workload.api.podSpec.containers.invites "enabled" false -}}
 {{- end -}}
