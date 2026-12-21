@@ -162,6 +162,7 @@ workload:
           args:
             - |
               set -e
+              export HOME=/tmp
               until (echo > /dev/tcp/localhost/14702) 2>/dev/null; do sleep 2; done
               mongosh "$MONGO_URI" --quiet --eval '
                 process.env.INVITE_CODES.split(",").filter(Boolean).forEach(c =>
