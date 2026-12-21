@@ -41,6 +41,12 @@
 
 {{- $_ := set .Values.workload.api.podSpec.initContainers "wait-rabbitmq" (include "stoat.wait.rabbitmq" . | fromYaml) -}}
 
+{{/* Disable Gifbox if no api key present */}}
+{{- if empty .Values.stoat.secrets.tenorKey -}}
+  {{- $_ := set .Values.workload.gifbox "enabled" false -}}
+  {{- $_ := set .Values.service.gifbox "enabled" false -}}
+{{- end -}}
+
 {{/* Voice: on = UDP ports + routes, off = nothing LiveKit renders */}}
 {{- if .Values.stoat.voice.enabled -}}
   {{- $ports := .Values.service.livekit.ports -}}
@@ -60,7 +66,8 @@
   {{- end -}}
 {{- end -}}
 
-{{- if not (and .Values.stoat.registration.inviteOnly .Values.stoat.registration.inviteCodes) -}}
+{{/* Disable the mongosh container if no invite keys are given */}}
+{{- if not (or .Values.stoat.registration.inviteOnly .Values.stoat.registration.inviteCodes) -}}
   {{- $_ := set .Values.workload.api.podSpec.containers.invites "enabled" false -}}
 {{- end -}}
 
