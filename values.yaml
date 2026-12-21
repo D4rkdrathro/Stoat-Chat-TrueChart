@@ -109,13 +109,24 @@ workload:
           enabled: true
           primary: true
           imageSelector: image
-          securityContext:
-            runAsUser: 0
-            runAsGroup: 0
-            runAsNonRoot: false
-            readOnlyRootFilesystem: false   # inject.js rewrites dist at startup
-          env:
-            HOME: /tmp
+#          securityContext:
+#            runAsUser: 0
+#            runAsGroup: 0
+#            runAsNonRoot: false
+#            readOnlyRootFilesystem: false   # inject.js rewrites dist at startup
+#          env:
+#            HOME: /tmp
+#          envFrom:
+#            - configMapRef:
+#                name: web
+          command: [sh, -c]
+          args:
+            - |
+              set -e
+              cp -r /app/dist /work/dist
+              cd /work
+              node /app/inject.js
+              exec /app/node_modules/.bin/sirv dist_injected --port 5000 --cors --single --host
           envFrom:
             - configMapRef:
                 name: web
@@ -562,13 +573,13 @@ route:
                 replacePrefixMatch: /
 
 persistence:
-#  injected:
-#    enabled: true
-#    type: emptyDir
-#    targetSelector:
-#      main:
-#        main:
-#          mountPath: /app/dist_injected  
+  injected:
+    enabled: true
+    type: emptyDir
+    targetSelector:
+      main:
+        main:
+          mountPath: /work 
   config:                   # shared Revolt.toml
     enabled: true
     type: secret
