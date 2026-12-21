@@ -8,7 +8,7 @@ image:                      # web (primary workload)
   pullPolicy: IfNotPresent
 apiImage:
   repository: ghcr.io/stoatchat/api
-  tag: v0.16.6
+  tag: v0.16.6@sha256:3a0c821023623b16e1b28ff17c5bbc9ed4385b1012f8db97699a2451ea7cb988
   pullPolicy: IfNotPresent
 eventsImage:
   repository: ghcr.io/stoatchat/events
@@ -48,7 +48,7 @@ rabbitmqImage:
   pullPolicy: IfNotPresent
 mongoshImage:
   repository: docker.io/library/mongo
-  tag: 8.3.18sha256:34be06c7f5c32c92e765027e9a06b6dd7765906e724a809e3e988155695bf236
+  tag: 8.3.18@sha256:34be06c7f5c32c92e765027e9a06b6dd7765906e724a809e3e988155695bf236
   pullPolicy: IfNotPresent
 
 # ----- chart options -----
