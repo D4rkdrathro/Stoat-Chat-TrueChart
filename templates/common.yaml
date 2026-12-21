@@ -45,6 +45,13 @@
 {{- if empty .Values.stoat.secrets.tenorKey -}}
   {{- $_ := set .Values.workload.gifbox "enabled" false -}}
   {{- $_ := set .Values.service.gifbox "enabled" false -}}
+  {{- $rules := list -}}
+  {{- range .Values.route.main.rules -}}
+    {{- if not (hasPrefix "gifbox" .name) -}}
+      {{- $rules = append $rules . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $_ := set .Values.route.main "rules" $rules -}}
 {{- end -}}
 
 {{/* Voice: on = UDP ports + routes, off = nothing LiveKit renders */}}
@@ -67,7 +74,7 @@
 {{- end -}}
 
 {{/* Disable the mongosh invite seeding container if no invite keys are given */}}
-{{- if not (or .Values.stoat.registration.inviteOnly .Values.stoat.registration.inviteCodes) -}}
+{{- if not (and .Values.stoat.registration.inviteOnly .Values.stoat.registration.inviteCodes) -}}
   {{- $_ := set .Values.workload.api.podSpec.containers.invites "enabled" false -}}
 {{- end -}}
 

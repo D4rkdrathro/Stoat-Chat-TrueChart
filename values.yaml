@@ -69,7 +69,7 @@ stoat:
     secretKey: ""
   registration:
     inviteOnly: true
-    inviteCodes: []     # seeded on startup when inviteOnly is true; single-use codes. Saves us from manually adding codes in the mongodb pod to start.
+    inviteCodes: []     # # seeded on startup when inviteOnly is true; codes stay valid until deleted from the database
   smtp:
     host: ""
     port: 587
