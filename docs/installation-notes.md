@@ -227,6 +227,6 @@ The Stoat backend images run as the `nonroot` user, so the chart sets the defaul
 
 ## First Start
 
-1. Check that every pod is running: `kubectl get pods -n <namespace>`.
-2. Open the app at the first hostname you configured and register with one of your invite codes.
+1. Open the app at the first hostname you configured and register with one of your invite codes.
+2. Create a chat server.
 3. Send a message, upload an image, and join a voice channel to confirm the real-time connection, the S3 storage and LiveKit all work.
