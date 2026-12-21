@@ -4,51 +4,51 @@
 # ----- images -----
 image:                      # web (primary workload)
   repository: ghcr.io/stoatchat/for-web
-  tag: "7e46da7"
+  tag: 7e46da7@sha256:8ef24d77554accb0e50d9726eddf6ede84d6096c724537905651d46fbbd55585
   pullPolicy: IfNotPresent
 apiImage:
   repository: ghcr.io/stoatchat/api
-  tag: v0.16.6
+  tag: v0.16.6@sha256:3a0c821023623b16e1b28ff17c5bbc9ed4385b1012f8db97699a2451ea7cb988
   pullPolicy: IfNotPresent
 eventsImage:
   repository: ghcr.io/stoatchat/events
-  tag: v0.16.6
+  tag: v0.16.6@sha256:70271da841835a371118b436d0f250d74038d87c6a9b6ddd238068dbce4df787
   pullPolicy: IfNotPresent
 autumnImage:
   repository: ghcr.io/stoatchat/file-server
-  tag: v0.16.6
+  tag: v0.16.6@sha256:8d67c3c733f47387d9962d6514eb5dc69a0b47db999f06301ab102f1d98b5177
   pullPolicy: IfNotPresent
 januaryImage:
   repository: ghcr.io/stoatchat/proxy
-  tag: v0.16.6
+  tag: v0.16.6@sha256:0587421564e558e3dc019b5f856624bf398de5bd013468cea5b62124f9542381
   pullPolicy: IfNotPresent
 pushdImage:
   repository: ghcr.io/stoatchat/pushd
-  tag: v0.16.6
+  tag: v0.16.6@sha256:8161ffa2a5f0699bdece7fd020e4bd26e90651348a0d7029aae9f8b264f2883c
   pullPolicy: IfNotPresent
 crondImage:
   repository: ghcr.io/stoatchat/crond
-  tag: v0.16.6
+  tag: v0.16.6@sha256:520f7e6a8a589776e8f420f0b2d01d4ca0b1621c432e85d58721fe376727ac98
   pullPolicy: IfNotPresent
 gifboxImage:
   repository: ghcr.io/stoatchat/gifbox
-  tag: v0.16.6
+  tag: v0.16.6@sha256:656a7bbb767ee3c6a0dba86f9854509bb41b72bed8e3b4bb652f1346d8848bbb
   pullPolicy: IfNotPresent
 livekitImage:
   repository: ghcr.io/stoatchat/livekit-server
-  tag: v1.9.14
+  tag: v1.9.14@sha256:4de8cdeabcb87a049b93f396c9616cd968bcad013de78e16881bec069e10b710
   pullPolicy: IfNotPresent
 voiceImage:
   repository: ghcr.io/stoatchat/voice-ingress
-  tag: v0.16.6
+  tag: v0.16.6@sha256:584fc5e47ea9ff85fb0a99b033560fa9f4e15c3720a3b0a725e2e05f3fcfb2bd
   pullPolicy: IfNotPresent
 rabbitmqImage:
   repository: docker.io/library/rabbitmq
-  tag: "4"          # pin a version and digest
+  tag: 4.4.2@sha256:adbc4978c0a963c7318bae4ba862473c9ed50d0383c647d27ee22de5af5e13e8
   pullPolicy: IfNotPresent
 mongoshImage:
   repository: docker.io/library/mongo
-  tag: "8"
+  tag: 8.3.18sha256:34be06c7f5c32c92e765027e9a06b6dd7765906e724a809e3e988155695bf236
   pullPolicy: IfNotPresent
 
 # ----- chart options -----
