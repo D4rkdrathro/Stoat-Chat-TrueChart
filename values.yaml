@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=./values.schema.json
 
 # ----- images -----
-image:                      # web (primary workload)
+image:                      # web (primary workload) doesn't currently have a real version tag available
   repository: ghcr.io/stoatchat/for-web
   tag: 7e46da7@sha256:8ef24d77554accb0e50d9726eddf6ede84d6096c724537905651d46fbbd55585
   pullPolicy: IfNotPresent
@@ -46,12 +46,14 @@ rabbitmqImage:
   repository: docker.io/library/rabbitmq
   tag: 4.4.2@sha256:adbc4978c0a963c7318bae4ba862473c9ed50d0383c647d27ee22de5af5e13e8
   pullPolicy: IfNotPresent
-mongoshImage:
+mongoshImage: # for our invite code seeding
   repository: docker.io/library/mongo
   tag: 8.3.18@sha256:34be06c7f5c32c92e765027e9a06b6dd7765906e724a809e3e988155695bf236
   pullPolicy: IfNotPresent
 
 # ----- chart options -----
+
+# The majority of the Stoat images are currently hardcoded for "nonroot" user and group 65532.
 securityContext:
   container:
     runAsUser: 65532
@@ -67,7 +69,7 @@ stoat:
     secretKey: ""
   registration:
     inviteOnly: true
-    inviteCodes: []     # seeded on startup when inviteOnly is true; single-use codes
+    inviteCodes: []     # seeded on startup when inviteOnly is true; single-use codes. Saves us from manually adding codes in the mongodb pod to start.
   smtp:
     host: ""
     port: 587
@@ -109,8 +111,8 @@ workload:
           enabled: true
           primary: true
           imageSelector: image
-          command: [sh, -c]
-          args:
+          command: [sh, -c] # workaround so we don't have a root web container.
+          args: # overrides npm start so may need maintenance when the image changes.
             - |
               set -e
               cp -r /app/dist /work/dist
@@ -155,7 +157,7 @@ workload:
               enabled: true
               type: tcp
               port: 14702
-        invites:
+        invites: # uses our invite codes to seed the starting database.
           enabled: true
           imageSelector: mongoshImage
           command: [bash, -c]
@@ -566,7 +568,7 @@ route:
                 replacePrefixMatch: /
 
 persistence:
-  injected:
+  injected:                 # workaround to allow web to run as nonroot.
     enabled: true
     type: emptyDir
     targetSelector:
