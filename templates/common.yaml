@@ -29,7 +29,7 @@
 
 {{/* workloads that need RabbitMQ wait for it */}}
 {{- $wait := include "stoat.wait.rabbitmq" . | fromYaml -}}
-{{- range $name := (list "api" "events" "pushd") -}}
+{{- range $name := (list "api" "events" "pushd" "voice" "crond") -}}
   {{- $wl := get $.Values.workload $name -}}
   {{- if $wl -}}
     {{- if not $wl.podSpec.initContainers -}}
