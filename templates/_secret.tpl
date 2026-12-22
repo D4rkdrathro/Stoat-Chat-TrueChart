@@ -16,8 +16,8 @@ config:
       redis = {{ $redis.url | trimAll "\"" | quote }}
 
       [rabbit]
-      host = {{ .Values.stoat.rabbitmq.external.host | default (printf "%s-rabbitmq" $fullname) | quote }}
-      port = {{ .Values.stoat.rabbitmq.external.port }}
+      host = {{ printf "%s-rabbitmq" $fullname | quote }}
+      port = 5672
       username = {{ .Values.stoat.rabbitmq.username | quote }}
       password = {{ .Values.stoat.secrets.rabbitmqPassword | quote }}
 
@@ -35,12 +35,8 @@ config:
       private_key = {{ .Values.stoat.secrets.vapidPrivateKey | quote }}
       public_key = {{ .Values.stoat.secrets.vapidPublicKey | quote }}
 
-      {{- if .Values.stoat.secrets.tenorKey }}
       [api.security]
       tenor_key = {{ .Values.stoat.secrets.tenorKey | quote }}
-      {{- end }}
-
-      {{- if .Values.stoat.voice.enabled }}
 
       [api.livekit.nodes.worldwide]
       url = "http://{{ $fullname }}-livekit:7880"
@@ -51,7 +47,6 @@ config:
 
       [hosts.livekit]
       worldwide = {{ printf "wss://%s/livekit" $host | quote }}
-      {{- end }}
 
       {{- with .Values.stoat.smtp }}
       {{- if .host }}
@@ -84,21 +79,20 @@ config:
       [api.registration]
       invite_only = {{ .Values.stoat.registration.inviteOnly }}
 
-      {{- if .Values.stoat.captcha.sitekey }}
+      {{- if and .Values.stoat.captcha.sitekey .Values.stoat.captcha.secretKey }}
 
       [api.security.captcha]
       hcaptcha_key = {{ .Values.stoat.captcha.secretKey | quote }}
       hcaptcha_sitekey = {{ .Values.stoat.captcha.sitekey | quote }}
       {{- end }}
-            
+
       {{- if .Values.stoat.extraConfig }}
       {{ .Values.stoat.extraConfig | trim | nindent 6 }}
       {{- end }}
     livekit.yml: |
       rtc:
         use_external_ip: true
-        port_range_start: {{ .Values.stoat.voice.udpPortStart }}
-        port_range_end: {{ .Values.stoat.voice.udpPortEnd }}
+        udp_port: 7882
         tcp_port: 7881
       redis:
         address: {{ $redis.plainporthost | trimAll "\"" | quote }}
@@ -111,18 +105,14 @@ config:
         api_key: {{ .Values.stoat.secrets.livekitKey | quote }}
         urls:
           - "http://{{ $fullname }}-voice:8500/worldwide"
-{{- if not .Values.stoat.rabbitmq.external.host }}
 rabbitmq:
   enabled: true
   data:
     RABBITMQ_DEFAULT_USER: {{ .Values.stoat.rabbitmq.username | quote }}
     RABBITMQ_DEFAULT_PASS: {{ .Values.stoat.secrets.rabbitmqPassword | quote }}
-{{- end }}
-{{- if .Values.stoat.registration.inviteCodes }}
 invites:
   enabled: true
   data:
     MONGO_URI: {{ $mongo.complete | trimAll "\"" | quote }}
     INVITE_CODES: {{ join "," .Values.stoat.registration.inviteCodes | quote }}
-{{- end }}
 {{- end -}}

@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=./values.schema.json
-
-# ----- images -----
-image:                      # web (primary workload) doesn't currently have a real version tag available
+       # web (primary workload) doesn't currently have a real version tag available
+image:
   repository: ghcr.io/stoatchat/for-web
   tag: 7e46da7@sha256:8ef24d77554accb0e50d9726eddf6ede84d6096c724537905651d46fbbd55585
   pullPolicy: IfNotPresent
@@ -59,10 +58,6 @@ securityContext:
     runAsGroup: 65532
 
 stoat:
-  voice:
-    enabled: true
-    udpPortStart: 50000
-    udpPortEnd: 50100
   captcha:
     sitekey: ""
     secretKey: ""
@@ -79,17 +74,19 @@ stoat:
     useTLS: null          # true for implicit TLS; leave unset to use Stoat's default
   rabbitmq:
     username: stoat
-    external:
-      host: ""
-      port: 5672
+#    external:
+#      host: ""
+#      port: 5672
   secrets:
-    vapidPrivateKey: ""
-    vapidPublicKey: ""
-    encryptionKey: ""
-    livekitKey: ""
-    livekitSecret: ""
-    rabbitmqPassword: ""
-    tenorKey: ""      # gifbox.me API key; empty leaves the GIF picker non-functional
+    # The chart refuses to render while any of these (except tenorKey) is still PLACEHOLDER.
+    vapidPrivateKey: PLACEHOLDER
+    vapidPublicKey: PLACEHOLDER
+    encryptionKey: PLACEHOLDER
+    livekitKey: PLACEHOLDER
+    livekitSecret: PLACEHOLDER
+    rabbitmqPassword: PLACEHOLDER
+    # gifbox.me API key; empty leaves the GIF picker non-functional
+    tenorKey: PLACEHOLDER
   s3:
     endpoint: ""
     region: ""
@@ -110,8 +107,10 @@ workload:
           enabled: true
           primary: true
           imageSelector: image
-          command: [sh, -c]  # workaround so we don't have a root web container.
-          args:  # overrides npm start so may need maintenance when the image changes.
+          # workaround so we don't have a root web container.
+          # overrides npm start so may need maintenance when the image changes.
+          command: [sh, -c]
+          args:
             - |
               set -e
               cp -r /app/dist /work/dist
@@ -138,6 +137,20 @@ workload:
     enabled: true
     type: Deployment
     podSpec:
+      initContainers:
+        rabbitmq-wait: &rabbitmq-wait
+          enabled: true
+          type: system
+          imageSelector: ubuntuImage
+          command: /bin/bash
+          args:
+            - -c
+            - |
+              host={{ include "tc.v1.common.lib.chart.names.fullname" $ }}-rabbitmq
+              until (echo > /dev/tcp/$host/5672) 2>/dev/null; do
+                echo "Waiting for RabbitMQ at $host..."
+                sleep 3
+              done
       containers:
         api:
           enabled: true
@@ -156,7 +169,8 @@ workload:
               enabled: true
               type: tcp
               port: 14702
-        invites:  # uses our invite codes to seed the starting database.
+        # use our invite codes to seed the starting database.
+        invites:
           enabled: true
           imageSelector: mongoshImage
           command: [bash, -c]
@@ -185,6 +199,8 @@ workload:
     enabled: true
     type: Deployment
     podSpec:
+      initContainers:
+        rabbitmq-wait: *rabbitmq-wait
       containers:
         events:
           enabled: true
@@ -251,6 +267,8 @@ workload:
     enabled: true
     type: Deployment
     podSpec:
+      initContainers:
+        rabbitmq-wait: *rabbitmq-wait
       containers:
         pushd:
           enabled: true
@@ -267,6 +285,8 @@ workload:
     enabled: true
     type: Deployment
     podSpec:
+      initContainers:
+        rabbitmq-wait: *rabbitmq-wait
       containers:
         crond:
           enabled: true
@@ -328,6 +348,8 @@ workload:
     enabled: true
     type: Deployment
     podSpec:
+      initContainers:
+        rabbitmq-wait: *rabbitmq-wait
       containers:
         voice:
           enabled: true
@@ -349,6 +371,7 @@ workload:
   rabbitmq:
     enabled: true
     type: StatefulSet
+    dbWait: false
     podSpec:
       containers:
         rabbitmq:
@@ -451,6 +474,11 @@ service:
         enabled: true
         protocol: tcp
         port: 7881
+        targetSelector: livekit
+      rtc-udp:
+        enabled: true
+        protocol: udp
+        port: 7882
         targetSelector: livekit
   rabbitmq:
     enabled: true
@@ -565,6 +593,40 @@ route:
               path:
                 type: ReplacePrefixMatch
                 replacePrefixMatch: /
+      - name: livekit
+        matches:
+          - path:
+              type: PathPrefix
+              value: /livekit
+        backendRefs:
+          - targetSelector: livekit
+            port: 7880
+        filters:
+          - type: URLRewrite
+            urlRewrite:
+              path:
+                type: ReplacePrefixMatch
+                replacePrefixMatch: /
+        timeouts:
+          request: 3600s
+          backendRequest: 3600s
+      - name: ingress
+        matches:
+          - path:
+              type: PathPrefix
+              value: /ingress
+        backendRefs:
+          - targetSelector: voice
+            port: 8500
+        filters:
+          - type: URLRewrite
+            urlRewrite:
+              path:
+                type: ReplacePrefixMatch
+                replacePrefixMatch: /
+        timeouts:
+          request: 3600s
+          backendRequest: 3600s
 
 persistence:
   injected:                 # workaround to allow web to run as nonroot.

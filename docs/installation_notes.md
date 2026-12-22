@@ -63,29 +63,6 @@ The file encryption key must be **standard** base64, which is what `openssl rand
 
 :::
 
-### S3 Storage
-
-Stoat stores every upload (attachments, avatars, emoji, banners) in S3. There is no local-disk fallback: without S3, uploads fail. You can use any S3-compatible service, such as Backblaze B2, AWS S3, or a self-hosted MinIO (or a fork of it).
-
-The bucket must already exist. The chart does not create it.
-
-```yaml
-// .Values
-stoat:
-  s3:
-    # Full URL of the S3 API endpoint
-    endpoint: https://s3.us-west-004.backblazeb2.com
-    # Region name, as the provider names it
-    region: us-west-004
-    bucket: stoat
-    accessKey: ""
-    secretKey: ""
-    # true for most providers (including Backblaze B2), false for MinIO
-    pathStyle: true
-```
-
-For Backblaze B2, the endpoint is listed on the "Buckets" page, the region is the part of the endpoint after `s3.`, the access key is the application key's `keyID`, and the secret key is the application key itself. `pathStyle` should be `true`.
-
 ### Optional
 
 ```yaml
@@ -195,9 +172,3 @@ The following ports of the LoadBalancer IP must be reachable from your users:
 - UDP `50000`-`50100` (adjust with `stoat.voice.udpPortStart` and `stoat.voice.udpPortEnd`)
 
 If you have a router in front of the cluster, forward these ports to the LoadBalancer IP. LiveKit asks a STUN server for its public address, so the cluster needs outbound internet access.
-
-## First Start
-
-1. Open the app at the first hostname you configured and register with one of your invite codes.
-2. Create a chat server.
-3. Send a message, upload an image, and join a voice channel to confirm the real-time connection, the S3 storage and LiveKit all work.
