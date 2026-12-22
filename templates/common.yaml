@@ -39,8 +39,6 @@
   {{- end -}}
 {{- end -}}
 
-{{- $_ := set .Values.workload.api.podSpec.initContainers "wait-rabbitmq" (include "stoat.wait.rabbitmq" . | fromYaml) -}}
-
 {{/* Disable Gifbox if no api key present */}}
 {{- if empty .Values.stoat.secrets.tenorKey -}}
   {{- $_ := set .Values.workload.gifbox "enabled" false -}}

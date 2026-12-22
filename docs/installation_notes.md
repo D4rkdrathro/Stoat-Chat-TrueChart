@@ -196,43 +196,6 @@ The following ports of the LoadBalancer IP must be reachable from your users:
 
 If you have a router in front of the cluster, forward these ports to the LoadBalancer IP. LiveKit asks a STUN server for its public address, so the cluster needs outbound internet access.
 
-If your cluster uses MetalLB, request a fixed address with the usual integration:
-
-```yaml
-// .Values
-service:
-  livekit:
-    integrations:
-      metallb:
-        enabled: true
-    loadBalancerIP: 192.168.1.50
-```
-
-If the Service stays at `<pending>`, calls connect to the signaling server and then fail with "could not establish pc connection".
-
-To run without voice, set `stoat.voice.enabled: false`. The LiveKit and voice ingress workloads, their Services and their routes are then not rendered.
-
-### Storage
-
-```yaml
-// .Values
-persistence:
-  rabbitmq:
-    enabled: true
-```
-
-RabbitMQ keeps a small queue volume. MongoDB holds all accounts, servers and messages, so it is the one to back up. Its persistence, and the one of Valkey, are configured through the `dependencies` of the `common` chart.
-
-### Images
-
-The web client image (`image.tag`) is tagged with a commit hash, not a version. Quote every image tag in your values so YAML does not turn a number-like tag into a number. The backend images (`api`, `events`, `file-server`, `proxy`, `pushd`, `crond`, `gifbox` and `voice-ingress`) share one version and should be updated together.
-
-:::note
-
-The Stoat backend images run as the `nonroot` user, so the chart sets the default container user to `65532`. The web container runs with its own start command instead of `npm start`, so it can work without write access to its own directory. If you change the web image, check that its start script has not changed.
-
-:::
-
 ## First Start
 
 1. Open the app at the first hostname you configured and register with one of your invite codes.
