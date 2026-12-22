@@ -101,7 +101,7 @@ stoat:
   # Email. Leave host empty to disable it
   smtp:
     host: ""
-    port: 587
+    port: 465               # implicit TLS. Port 587 (STARTTLS) does not work, see the note below
     username: ""
     password: ""
     from: ""
@@ -157,6 +157,14 @@ If you later add the same code to `inviteCodes` again, it is created again as a 
 #### Email
 
 When `stoat.smtp.host` is set, Stoat expects new accounts to verify their email address. When it is empty, no verification is done. If `host` is set, `username`, `password` and `from` are required, even for a relay that does not need authentication.
+
+:::note
+
+`from` (and `replyTo`, if you set it) must be a full email address such as `noreply@example.com`. A value without a domain makes the API panic, and it only does so when the first email is sent, not at start-up.
+
+In testing, Stoat connected to the mail server with implicit TLS. Use the port your provider documents for that, usually `465`. Port `587` expects a STARTTLS upgrade, and fails with `wrong version number` in the API log. This differs from charts where `useTLS` means STARTTLS, such as Authentik. Changing `useTLS` made no difference on port `587`. If your provider only supports STARTTLS, Stoat may not be able to use it.
+
+:::
 
 #### Extra configuration
 
