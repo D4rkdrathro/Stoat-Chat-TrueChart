@@ -35,9 +35,6 @@ config:
       private_key = {{ .Values.stoat.secrets.vapidPrivateKey | quote }}
       public_key = {{ .Values.stoat.secrets.vapidPublicKey | quote }}
 
-      [api.security]
-      tenor_key = {{ .Values.stoat.secrets.tenorKey | quote }}
-
       [api.livekit.nodes.worldwide]
       url = "http://{{ $fullname }}-livekit:7880"
       lat = 0.0
