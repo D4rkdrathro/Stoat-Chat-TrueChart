@@ -4,7 +4,7 @@ title: Installation Notes
 
 ## Requirements
 
-A Gateway API route (`route.main`) is required to be configured. Stoat Chat is served on a single hostname, and the chart's route rules split the paths between the services (`/api`, `/ws`, `/autumn`, `/attachments`, `/january`, `/gifbox`, `/livekit`, `/ingress`; everything else goes to the web client). `ingress.main` is not configured by this chart.
+A Gateway API route (`route.main`) is required to be configured. Stoat Chat is served on a single hostname, and the chart's route rules split the paths between the services (`/api`, `/ws`, `/autumn`, `/attachments`, `/january`, `/livekit`, `/ingress`; everything else goes to the web client). `ingress.main` is not configured by this chart.
 
 An S3-compatible object storage is required. It is **not** bundled with the chart, and the chart refuses to render when it is not configured. See [S3 Storage](#s3-storage).
 
@@ -92,7 +92,7 @@ stoat:
 
   # gifbox.me API key. Without it the GIF picker does not work
   secrets:
-    tenorKey: ""
+    gifboxApiKey: ""
 
   # Voice and video calls and screen sharing
   voice:

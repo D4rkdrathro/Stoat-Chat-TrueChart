@@ -28,10 +28,6 @@ crondImage:
   repository: ghcr.io/stoatchat/crond
   tag: v0.16.6@sha256:520f7e6a8a589776e8f420f0b2d01d4ca0b1621c432e85d58721fe376727ac98
   pullPolicy: IfNotPresent
-gifboxImage:
-  repository: ghcr.io/stoatchat/gifbox
-  tag: v0.16.6@sha256:656a7bbb767ee3c6a0dba86f9854509bb41b72bed8e3b4bb652f1346d8848bbb
-  pullPolicy: IfNotPresent
 livekitImage:
   repository: ghcr.io/stoatchat/livekit-server
   tag: v1.9.14@sha256:4de8cdeabcb87a049b93f396c9616cd968bcad013de78e16881bec069e10b710
@@ -298,28 +294,6 @@ workload:
               enabled: false
             startup:
               enabled: false
-  gifbox:
-    enabled: false
-    type: Deployment
-    podSpec:
-      containers:
-        gifbox:
-          enabled: true
-          primary: true
-          imageSelector: gifboxImage
-          probes:
-            liveness:
-              enabled: true
-              type: tcp
-              port: 14706
-            readiness:
-              enabled: true
-              type: tcp
-              port: 14706
-            startup:
-              enabled: true
-              type: tcp
-              port: 14706
   livekit:
     enabled: true
     type: Deployment
@@ -440,15 +414,6 @@ service:
         protocol: http
         port: 14705
         targetSelector: january
-  gifbox:
-    enabled: false
-    targetSelector: gifbox
-    ports:
-      gifbox:
-        enabled: true
-        protocol: http
-        port: 14706
-        targetSelector: gifbox
   voice:
     enabled: true
     targetSelector: voice
@@ -564,34 +529,6 @@ route:
               path:
                 type: ReplacePrefixMatch
                 replacePrefixMatch: /
-#      - name: gifbox-api
-#        matches:
-#          - path:
-#              type: PathPrefix
-#              value: /gifbox/api/stoat/v1
-#        backendRefs:
-#          - targetSelector: gifbox
-#            port: 14706
-#        filters:
-#          - type: URLRewrite
-#            urlRewrite:
-#              path:
-#                type: ReplacePrefixMatch
-#                replacePrefixMatch: /
-#     - name: gifbox
-#        matches:
-#          - path:
-#              type: PathPrefix
-#              value: /gifbox
-#        backendRefs:
-#          - targetSelector: gifbox
-#            port: 14706
-#       filters:
-#          - type: URLRewrite
-#            urlRewrite:
-#              path:
-#                type: ReplacePrefixMatch
-#                replacePrefixMatch: /
       - name: livekit
         matches:
           - path:
@@ -670,11 +607,6 @@ persistence:
           mountPath: /Revolt.toml
           subPath: Revolt.toml
           readOnly: true
-#      gifbox:
-#        gifbox:
-#          mountPath: /Revolt.toml
-#          subPath: Revolt.toml
-#          readOnly: true
   voice:
     enabled: true
     type: secret
