@@ -37,6 +37,7 @@ config:
 
       [api.security]
       tenor_key = {{ .Values.stoat.secrets.tenorKey | quote }}
+      gifboxApiKey = {{ .Values.stoat.secrets.tenorKey | quote }}
 
       [api.livekit.nodes.worldwide]
       url = "http://{{ $fullname }}-livekit:7880"
