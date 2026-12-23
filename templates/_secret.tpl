@@ -37,7 +37,6 @@ config:
 
       [api.security]
       tenor_key = {{ .Values.stoat.secrets.tenorKey | quote }}
-      gifboxApiKey = {{ .Values.stoat.secrets.tenorKey | quote }}
 
       [api.livekit.nodes.worldwide]
       url = "http://{{ $fullname }}-livekit:7880"
@@ -116,4 +115,8 @@ invites:
   data:
     MONGO_URI: {{ $mongo.complete | trimAll "\"" | quote }}
     INVITE_CODES: {{ join "," .Values.stoat.registration.inviteCodes | quote }}
+gifbox:
+  enabled: true
+  data:
+    VITE_GIFBOX_API_KEY: {{ .Values.stoat.secrets.gifboxApiKey | quote }}
 {{- end -}}

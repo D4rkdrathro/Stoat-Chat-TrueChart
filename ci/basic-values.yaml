@@ -13,7 +13,7 @@ stoat:
     livekitKey: cikey
     livekitSecret: cisecret
     rabbitmqPassword: cipassword
-    tenorKey: fake-key
+    gifboxApiKey: fake-key
   s3:
     endpoint: https://s3.example.com
     region: us-east-1
