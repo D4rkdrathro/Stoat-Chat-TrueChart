@@ -297,7 +297,7 @@ workload:
             startup:
               enabled: false
   gifbox:
-    enabled: true
+    enabled: false
     type: Deployment
     podSpec:
       containers:
@@ -439,7 +439,7 @@ service:
         port: 14705
         targetSelector: january
   gifbox:
-    enabled: true
+    enabled: false
     targetSelector: gifbox
     ports:
       gifbox:
@@ -562,34 +562,34 @@ route:
               path:
                 type: ReplacePrefixMatch
                 replacePrefixMatch: /
-      - name: gifbox-api
-        matches:
-          - path:
-              type: PathPrefix
-              value: /gifbox/api/stoat/v1
-        backendRefs:
-          - targetSelector: gifbox
-            port: 14706
-        filters:
-          - type: URLRewrite
-            urlRewrite:
-              path:
-                type: ReplacePrefixMatch
-                replacePrefixMatch: /
-      - name: gifbox
-        matches:
-          - path:
-              type: PathPrefix
-              value: /gifbox
-        backendRefs:
-          - targetSelector: gifbox
-            port: 14706
-        filters:
-          - type: URLRewrite
-            urlRewrite:
-              path:
-                type: ReplacePrefixMatch
-                replacePrefixMatch: /
+#      - name: gifbox-api
+#        matches:
+#          - path:
+#              type: PathPrefix
+#              value: /gifbox/api/stoat/v1
+#        backendRefs:
+#          - targetSelector: gifbox
+#            port: 14706
+#        filters:
+#          - type: URLRewrite
+#            urlRewrite:
+#              path:
+#                type: ReplacePrefixMatch
+#                replacePrefixMatch: /
+#     - name: gifbox
+#        matches:
+#          - path:
+#              type: PathPrefix
+#              value: /gifbox
+#        backendRefs:
+#          - targetSelector: gifbox
+#            port: 14706
+#       filters:
+#          - type: URLRewrite
+#            urlRewrite:
+#              path:
+#                type: ReplacePrefixMatch
+#                replacePrefixMatch: /
       - name: livekit
         matches:
           - path:
@@ -668,11 +668,11 @@ persistence:
           mountPath: /Revolt.toml
           subPath: Revolt.toml
           readOnly: true
-      gifbox:
-        gifbox:
-          mountPath: /Revolt.toml
-          subPath: Revolt.toml
-          readOnly: true
+#      gifbox:
+#        gifbox:
+#          mountPath: /Revolt.toml
+#          subPath: Revolt.toml
+#          readOnly: true
   voice:
     enabled: true
     type: secret
