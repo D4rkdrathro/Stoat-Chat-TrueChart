@@ -2,7 +2,7 @@
        # web (primary workload) doesn't currently have a real version tag available
 image:
   repository: ghcr.io/stoatchat/for-web
-  tag: 7e46da7@sha256:8ef24d77554accb0e50d9726eddf6ede84d6096c724537905651d46fbbd55585
+  tag: bac871d@sha256:c9af437afe3a9ed204f35c4c1bce0fe102e9baf46a12a489151dc8e01e569277
   pullPolicy: IfNotPresent
 apiImage:
   repository: ghcr.io/stoatchat/api
@@ -74,9 +74,6 @@ stoat:
     useTLS: null          # true for implicit TLS; leave unset to use Stoat's default
   rabbitmq:
     username: stoat
-#    external:
-#      host: ""
-#      port: 5672
   secrets:
     # The chart refuses to render while any of these (except tenorKey) is still PLACEHOLDER.
     vapidPrivateKey: PLACEHOLDER
