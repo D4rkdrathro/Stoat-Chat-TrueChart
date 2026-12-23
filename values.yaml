@@ -83,7 +83,7 @@ stoat:
     livekitSecret: PLACEHOLDER
     rabbitmqPassword: PLACEHOLDER
     # gifbox.me API key; empty leaves the GIF picker non-functional
-    tenorKey: PLACEHOLDER
+    tenorKey: ""
   s3:
     endpoint: ""
     region: ""
