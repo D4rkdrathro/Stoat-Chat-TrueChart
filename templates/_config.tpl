@@ -1,6 +1,6 @@
 {{- define "stoat.configmaps" -}}
   {{- $url := .Values.chartContext.appUrl | trimSuffix "/" -}}
-  {{- $host := $url | trimPrefix "https://" | trimPrefix "http://" }}
+  {{- $host := $url | trimPrefix "https://" | trimPrefix "http://" -}}
 web:
   enabled: true
   data:
@@ -8,7 +8,7 @@ web:
     VITE_HOST: {{ $host | quote }}
     VITE_API_URL: {{ printf "%s/api" $url | quote }}
     {{- /* VITE_DEV_WS_URL, VITE_DEV_MEDIA_URL and VITE_DEV_PROXY_URL are deliberately not set:
-    they override the endpoints from the API root response and break first login after sign-up. */}}
+    they override the endpoints from the API root response and break first login after sign-up. */ -}}
     {{- /*VITE_DEV_GIFBOX_URL: "https://rpc.gifbox.me" */ -}}
     {{- /* VITE_DEV_GIFBOX_URL: {{ printf "%s/gifbox" $url | quote }} */ -}}
     VITE_CFG_ENABLE_VIDEO: "true"
