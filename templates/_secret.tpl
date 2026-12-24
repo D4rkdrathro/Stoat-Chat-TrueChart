@@ -27,7 +27,7 @@ config:
       events = {{ printf "wss://%s/ws" $host | quote }}
       autumn = {{ printf "%s/autumn" $url | quote }}
       january = {{ printf "%s/january" $url | quote }}
-      assets = "{{ $url }}/stoat-assets"
+      # assets = "{{ $url }}/stoat-assets"
 
       [files]
       encryption_key = {{ .Values.stoat.secrets.encryptionKey | quote }}
