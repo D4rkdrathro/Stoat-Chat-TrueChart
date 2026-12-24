@@ -718,13 +718,6 @@ persistence:
         assets:
           mountPath: /usr/share/nginx/html
           readOnly: true
-  assets-tmp:
-    enabled: true
-    type: emptyDir
-    targetSelector:
-      assets:
-        assets:
-          mountPath: /tmp
   assets-cache:
     enabled: true
     type: emptyDir
