@@ -44,7 +44,14 @@ mongoshImage:  # for our invite code seeding
   repository: docker.io/library/mongo
   tag: 8.3.18@sha256:34be06c7f5c32c92e765027e9a06b6dd7765906e724a809e3e988155695bf236
   pullPolicy: IfNotPresent
-
+assetsImage:
+  repository: docker.io/nginxinc/nginx-unprivileged
+  tag: 1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+  pullPolicy: IfNotPresent
+gitImage:
+  repository: docker.io/alpine/git
+  tag: v2.56.1@sha256:9715cfe170c5ace9f686bf65e325bca30296b8ad7ba20a910e4db2df17a224d5
+  pullPolicy: IfNotPresent
 # ----- chart options -----
 
 # The majority of the Stoat images are currently hardcoded for "nonroot" user and group 65532.
@@ -87,6 +94,9 @@ stoat:
     accessKey: ""
     secretKey: ""
     pathStyle: true
+  assets:
+    repository: "https://github.com/stoatchat/whitelabel-assets.git"
+    ref: "e091f5a5a9e226706229d2213f65d81ac93306e1"
   extraConfig: ""      # raw TOML appended to Revolt.toml, e.g. [features.limits.default.file_upload_size_limit]
 
 # ===== DO NOT EDIT BELOW THIS LINE =====
@@ -370,7 +380,47 @@ workload:
               enabled: true
               type: exec
               command: [rabbitmq-diagnostics, -q, ping]
-
+  assets:
+    enabled: true
+    type: Deployment
+    podSpec:
+      initContainers:
+        fetch-assets:
+          enabled: true
+          type: init
+          imageSelector: gitImage
+          command: /bin/sh
+          env:
+            ASSETS_REPO: "{{ $.Values.stoat.assets.repository }}"
+            ASSETS_REF: "{{ $.Values.stoat.assets.ref }}"
+          args:
+            - -c
+            - |
+              set -e
+              cd /assets
+              find . -mindepth 1 -delete
+              git init -q
+              git fetch -q --depth 1 "$ASSETS_REPO" "$ASSETS_REF"
+              git checkout -q FETCH_HEAD
+              rm -rf .git
+      containers:
+        assets:
+          enabled: true
+          primary: true
+          imageSelector: assetsImage
+          probes:
+            liveness:
+              enabled: true
+              type: tcp
+              port: 8080
+            readiness:
+              enabled: true
+              type: tcp
+              port: 8080
+            startup:
+              enabled: true
+              type: tcp
+              port: 8080
 service:
   main:                     # web
     ports:
@@ -454,6 +504,15 @@ service:
         protocol: tcp
         port: 5672
         targetSelector: rabbitmq
+  assets:
+    enabled: true
+    targetSelector: assets
+    ports:
+      assets:
+        enabled: true
+        protocol: http
+        port: 8080
+        targetSelector: assets
 
 route:
   main:
@@ -563,6 +622,20 @@ route:
         timeouts:
           request: 3600s
           backendRequest: 3600s
+      - name: stoat-assets
+        matches:
+          - path:
+              type: PathPrefix
+              value: /stoat-assets
+        backendRefs:
+          - targetSelector: assets
+            port: 8080
+        filters:
+          - type: URLRewrite
+            urlRewrite:
+              path:
+                type: ReplacePrefixMatch
+                replacePrefixMatch: /
 
 persistence:
   injected:                 # workaround to allow web to run as nonroot.
@@ -635,6 +708,30 @@ persistence:
       rabbitmq:
         rabbitmq:
           mountPath: /var/lib/rabbitmq
+  assets:
+    enabled: true
+    type: emptyDir
+    targetSelector:
+      assets:
+        fetch-assets:
+          mountPath: /assets
+        assets:
+          mountPath: /usr/share/nginx/html
+          readOnly: true
+  assets-tmp:
+    enabled: true
+    type: emptyDir
+    targetSelector:
+      assets:
+        assets:
+          mountPath: /tmp
+  assets-cache:
+    enabled: true
+    type: emptyDir
+    targetSelector:
+      assets:
+        assets:
+          mountPath: /var/cache/nginx
 
 dependencies:
   mongodb:
