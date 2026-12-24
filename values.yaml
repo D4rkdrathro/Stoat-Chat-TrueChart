@@ -393,6 +393,9 @@ workload:
           env:
             ASSETS_REPO: "{{ $.Values.stoat.assets.repository }}"
             ASSETS_REF: "{{ $.Values.stoat.assets.ref }}"
+            GIT_CONFIG_COUNT: "1"
+            GIT_CONFIG_KEY_0: safe.directory
+            GIT_CONFIG_VALUE_0: /assets
           args:
             - -c
             - |
